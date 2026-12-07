@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/life_green">
+
+    <WebView android:id="@+id/web"
+        android:layout_width="match_parent" android:layout_height="match_parent" />
+
+    <LinearLayout android:id="@+id/lock"
+        android:layout_width="match_parent" android:layout_height="match_parent"
+        android:orientation="vertical" android:gravity="center"
+        android:background="@color/life_green" android:clickable="true" android:focusable="true"
+        android:visibility="gone">
+        <ImageView android:layout_width="150dp" android:layout_height="150dp"
+            android:src="@mipmap/ic_launcher" android:contentDescription="@string/app_name" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="18dp" android:text="Unlock to open LIFE ERP"
+            android:textColor="@color/life_cream" android:textSize="16sp" />
+        <Button android:id="@+id/unlock"
+            android:layout_width="wrap_content" android:layout_height="48dp"
+            android:layout_marginTop="22dp" android:paddingLeft="28dp" android:paddingRight="28dp"
+            android:background="@drawable/lock_btn" android:text="Unlock"
+            android:textAllCaps="false" android:textColor="@color/life_cream" android:textSize="15sp" />
+    </LinearLayout>
+</FrameLayout>

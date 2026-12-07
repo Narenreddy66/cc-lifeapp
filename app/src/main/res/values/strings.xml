@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">LIFE ERP</string>
+    <!-- The page the app opens. Every update saved on this page reaches the app instantly. -->
+    <string name="start_url">https://portal.lifescc.com/new-mobile-login--testing-kavya</string>
+    <string name="app_host">portal.lifescc.com</string>
+</resources>

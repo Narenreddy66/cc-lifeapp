@@ -1,0 +1,64 @@
+name: Build LIFE ERP APK
+
+on:
+  push:
+    branches: [ life-erp ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Accept Android SDK licenses
+        run: yes | sdkmanager --licenses >/dev/null 2>&1 || true
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Restore signing key (if set in repo secrets)
+        env:
+          KS_B64: ${{ secrets.LIFE_KS_B64 }}
+        run: |
+          if [ -n "$KS_B64" ]; then echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/life.jks"; echo "LIFE_KS_PATH=$RUNNER_TEMP/life.jks" >> $GITHUB_ENV; fi
+
+      - name: Build release APK
+        env:
+          LIFE_KS_PASS: ${{ secrets.LIFE_KS_PASS }}
+          LIFE_KS_ALIAS: ${{ secrets.LIFE_KS_ALIAS }}
+        run: gradle assembleRelease --no-daemon --stacktrace
+
+      - name: Stage APK
+        run: |
+          mkdir -p /tmp/out
+          V=$(grep -oP 'versionName "\K[^"]+' app/build.gradle)
+          cp app/build/outputs/apk/release/app-release.apk /tmp/out/LIFE-ERP-App.apk
+          cp app/build/outputs/apk/release/app-release.apk /tmp/out/LIFE-ERP-App-v$V.apk
+          echo "APP_V=$V" >> $GITHUB_ENV
+          ls -la /tmp/out
+
+      - name: Publish release (stable download link)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete life-erp -y --cleanup-tag 2>/dev/null || true
+          gh release create life-erp /tmp/out/LIFE-ERP-App.apk /tmp/out/LIFE-ERP-App-v$APP_V.apk \
+            --target life-erp \
+            --title "LIFE ERP App v$APP_V" \
+            --notes "LIFE ERP mobile app for Android. Download LIFE-ERP-App.apk and install it (allow install from unknown sources once). Content updates reach the app automatically."
+
+      - name: Upload artifact (backup)
+        uses: actions/upload-artifact@v4
+        with:
+          name: LIFE-ERP-App
+          path: /tmp/out/*.apk
